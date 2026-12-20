@@ -1,0 +1,16 @@
+/* Bundled fonts (see private/docs/FONTS-AND-LIBS.md). The preview and the vector PDF export use these same files,
+   so the PDF's embedded text matches the sheet exactly. pdf-export.js reads these rules to find the
+   file for each family / weight / style. */
+@font-face { font-family: "DM Sans"; src: url("google/DMSans-300-italic.ttf") format("truetype"); font-weight: 300; font-style: italic; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("google/DMSans-300-normal.ttf") format("truetype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("google/DMSans-400-italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("google/DMSans-400-normal.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("google/DMSans-500-italic.ttf") format("truetype"); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("google/DMSans-500-normal.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("google/DMSans-600-italic.ttf") format("truetype"); font-weight: 600; font-style: italic; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("google/DMSans-600-normal.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("google/DMSans-700-italic.ttf") format("truetype"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("google/DMSans-700-normal.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("google/PlayfairDisplay-600-normal.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Playfair Display"; src: url("google/PlayfairDisplay-700-normal.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Bree Serif"; src: url("google/BreeSerif-400-normal.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="es" data-lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <title>cv builder — guía</title>
+  <meta name="description" content="Guía rápida de cv builder: escribir tu CV, elegir secciones, cambiar el diseño, exportar y guardar tus datos.">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <style>
+    :root { --ink: #1d2a30; --muted: #5d6b72; --line: #dfe4e7; --bg: #f5f6f8; --card: #fff; --teal: #2e7770; --teal-soft: #e3f0ee; --warn: #fbf4e4; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; overflow-x: clip; font-family: "DM Sans", system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; font-size: 16.5px; }
+    a { color: var(--teal); }
+    html[data-lang="es"] [lang="en"], html[data-lang="en"] [lang="es"] { display: none !important; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--ink); text-decoration: none; font-size: 17px; }
+    .brand-mark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; background: var(--teal); color: #fff; font-family: Georgia, serif; font-style: italic; font-size: 19px; }
+    .brand-dot { color: var(--teal); }
+    nav { display: flex; align-items: center; gap: 18px; font-size: 15px; }
+    nav a { color: var(--muted); text-decoration: none; }
+    .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+    .lang button { border: 0; background: none; padding: 4px 10px; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 9px; font-weight: 600; text-decoration: none; font-size: 15px; background: var(--teal); color: #fff; }
+    .layout { display: grid; grid-template-columns: 220px 1fr; gap: 48px; padding: 24px 0 64px; }
+    .toc { position: sticky; top: 20px; align-self: start; font-size: 15px; }
+    .toc p { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+    .toc ol { margin: 0; padding: 0; list-style: none; counter-reset: t; }
+    .toc li { counter-increment: t; margin: 0 0 6px; }
+    .toc a { color: var(--ink); text-decoration: none; display: flex; gap: 8px; }
+    .toc a::before { content: counter(t); color: var(--teal); font-weight: 700; min-width: 1.2em; }
+    .toc a:hover { color: var(--teal); }
+    main { max-width: 44em; }
+    h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(32px, 4.4vw, 46px); line-height: 1.1; margin: 0 0 12px; }
+    .lead { color: var(--muted); font-size: 18px; margin: 0 0 36px; }
+    h2 { font-family: "Playfair Display", Georgia, serif; font-size: 27px; margin: 0 0 12px; line-height: 1.2; }
+    article { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px 28px; margin: 0 0 22px; scroll-margin-top: 16px; }
+    article p { margin: 0 0 12px; }
+    article ol, article ul { margin: 0 0 12px; padding-left: 1.3em; }
+    article li { margin: 0 0 6px; }
+    article > :last-child { margin-bottom: 0; }
+    .ui { display: inline-block; background: var(--teal-soft); color: #1f5a54; border-radius: 6px; padding: 0 7px; font-weight: 600; font-size: .94em; white-space: nowrap; }
+    kbd { font-family: inherit; font-size: .88em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; background: var(--bg); }
+    pre { background: #1d2a30; color: #e8eef0; border-radius: 10px; padding: 16px 18px; font-size: 14px; line-height: 1.55; overflow-x: auto; margin: 0 0 12px; }
+    code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+    p code, li code { background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; font-size: .9em; }
+    .tip { background: var(--teal-soft); border-radius: 10px; padding: 12px 16px; margin: 0 0 12px; }
+    .warn { background: var(--warn); border-radius: 10px; padding: 12px 16px; margin: 0 0 12px; }
+    .tip strong, .warn strong { display: block; margin-bottom: 2px; }
+    table { border-collapse: collapse; width: 100%; margin: 0 0 12px; font-size: 15px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
+    .end { text-align: center; padding: 8px 0 0; }
+    footer { padding: 24px 0 48px; color: var(--muted); font-size: 14px; }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; gap: 20px; }
+      .toc { position: static; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+      article { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="landing.html"><span class="brand-mark">c</span><span>cv builder<span class="brand-dot">.</span></span></a>
+      <nav>
+        <span class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" data-set-lang="es" aria-pressed="true">ES</button>
+          <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </span>
+        <a class="btn" href="index.html"><span lang="es">Abrir el editor</span><span lang="en">Open the editor</span></a>
+      </nav>
+    </header>
+
+    <div class="layout">
+      <aside class="toc">
+        <p lang="es">En esta guía</p><p lang="en">In this guide</p>
+        <ol>
+          <li><a href="#screen"><span lang="es">La pantalla</span><span lang="en">The screen</span></a></li>
+          <li><a href="#write"><span lang="es">Escribir tu CV</span><span lang="en">Writing your CV</span></a></li>
+          <li><a href="#compose"><span lang="es">Qué secciones salen</span><span lang="en">Which sections show</span></a></li>
+          <li><a href="#design"><span lang="es">Elegir y cambiar el diseño</span><span lang="en">Choosing the design</span></a></li>
+          <li><a href="#languages"><span lang="es">Idiomas</span><span lang="en">Languages</span></a></li>
+          <li><a href="#export"><span lang="es">Exportar</span><span lang="en">Exporting</span></a></li>
+          <li><a href="#save"><span lang="es">Guardar y llevar tus datos</span><span lang="en">Saving your data</span></a></li>
+          <li><a href="#tips"><span lang="es">Trucos</span><span lang="en">Tips</span></a></li>
+        </ol>
+      </aside>
+
+      <main>
+        <h1 lang="es">Guía rápida</h1><h1 lang="en">Quick guide</h1>
+        <p class="lead" lang="es">Todo lo necesario para hacer tu primer CV en unos minutos. Puedes leerla con el editor abierto al lado.</p>
+        <p class="lead" lang="en">Everything you need to make your first CV in a few minutes. Read it with the editor open alongside.</p>
+
+        <article id="screen">
+          <h2 lang="es">1. La pantalla</h2><h2 lang="en">1. The screen</h2>
+          <div lang="es">
+            <p>El editor está hecho de <strong>paneles</strong>. Cada botón de la barra superior abre uno:</p>
+            <table>
+              <tr><th>Panel</th><th>Para qué sirve</th></tr>
+              <tr><td><span class="ui">Contenido</span></td><td>Lo que escribes: nombre, foto y el texto del CV.</td></tr>
+              <tr><td><span class="ui">Composición</span></td><td>Qué secciones aparecen y en qué orden.</td></tr>
+              <tr><td><span class="ui">Layout</span></td><td>El diseño y dónde va cada cosa en la página.</td></tr>
+              <tr><td><span class="ui">Tema</span></td><td>Colores y aspecto de los elementos.</td></tr>
+              <tr><td><span class="ui">Formato</span></td><td>Tipografía: fuentes, tamaños, mayúsculas.</td></tr>
+              <tr><td><span class="ui">Archivo</span></td><td>Exportar el CV e importar o exportar tus datos.</td></tr>
+              <tr><td><span class="ui">Vista previa</span></td><td>Cómo queda la hoja, página a página.</td></tr>
+            </table>
+            <p><strong>Un clic</strong> en un botón muestra solo ese panel. Para ver <strong>varios a la vez</strong>, arrastra el botón hasta la pantalla: soltándolo en un borde se coloca al lado; en el centro, sustituye al que había. Las barras entre paneles se arrastran para cambiar su tamaño.</p>
+            <div class="tip"><strong>Consejo</strong>Deja la Vista previa a un lado y ve cambiando el otro panel. El candado de la barra de título de un panel lo fija para que no se cierre.</div>
+            <p>En el móvil, los paneles se agrupan en la barra inferior y se ve uno cada vez.</p>
+          </div>
+          <div lang="en">
+            <p>The editor is made of <strong>panels</strong>. Each button in the top bar opens one:</p>
+            <table>
+              <tr><th>Panel</th><th>What it is for</th></tr>
+              <tr><td><span class="ui">Content</span></td><td>What you write: name, photo and the CV text.</td></tr>
+              <tr><td><span class="ui">Composition</span></td><td>Which sections appear and in what order.</td></tr>
+              <tr><td><span class="ui">Layout</span></td><td>The design and where things go on the page.</td></tr>
+              <tr><td><span class="ui">Theme</span></td><td>Colors and how the elements look.</td></tr>
+              <tr><td><span class="ui">Format</span></td><td>Typography: fonts, sizes, capitals.</td></tr>
+              <tr><td><span class="ui">File</span></td><td>Export the CV and import or export your data.</td></tr>
+              <tr><td><span class="ui">Preview</span></td><td>How the sheet looks, page by page.</td></tr>
+            </table>
+            <p><strong>One click</strong> on a button shows just that panel. To see <strong>several at once</strong>, drag the button onto the screen: dropped on an edge it goes beside; in the middle, it replaces the one there. Drag the bars between panels to resize them.</p>
+            <div class="tip"><strong>Tip</strong>Keep the Preview on one side and switch the other panel as you go. The lock in a panel's title bar keeps it from closing.</div>
+            <p>On a phone the panels are grouped in the bottom bar and you see one at a time.</p>
+          </div>
+        </article>
+
+        <article id="write">
+          <h2 lang="es">2. Escribir tu CV</h2><h2 lang="en">2. Writing your CV</h2>
+          <div lang="es">
+            <p>En <span class="ui">Contenido</span> rellena arriba tu <strong>nombre</strong>, tus <strong>pronombres</strong> (opcional), tu <strong>cargo</strong> y tu <strong>foto</strong>. Debajo está el texto del CV.</p>
+            <p>El texto se escribe como un documento normal: la barra de herramientas pone títulos, negritas, listas, tablas, imágenes e iconos. Por debajo se guarda en <strong>Markdown</strong>, un formato de texto sencillo. Si te resulta cómodo, puedes escribirlo directamente con <span class="ui">Editar Markdown</span>:</p>
+<pre><code># Experiencia
+
+## Diseñadora gráfica — Estudio Norte
+2021 – actualidad · Barcelona
+
+- Identidad visual para 30 clientes
+- Dirección de un equipo de 4 personas
+
+# Idiomas
+
+| Idioma  | Nivel  |
+|---------|--------|
+| Inglés  | C1     |</code></pre>
+            <p>Cada título principal (<code>#</code>) es una <strong>sección</strong> del CV; los de segundo nivel (<code>##</code>), sus entradas.</p>
+            <div class="tip"><strong>Escríbelo todo</strong>No hace falta recortar: pon toda tu experiencia, aunque no vaya en todos los CV. Luego decides qué sale en cada uno (paso 3).</div>
+            <p>Para cambiar el tamaño de una imagen o un icono, haz clic sobre ella: aparece una barra con el tamaño y el color.</p>
+          </div>
+          <div lang="en">
+            <p>In <span class="ui">Content</span>, fill in your <strong>name</strong>, <strong>pronouns</strong> (optional), <strong>job title</strong> and <strong>photo</strong> at the top. Below is the CV text.</p>
+            <p>You write the text like a normal document: the toolbar adds headings, bold, lists, tables, images and icons. Underneath it is stored as <strong>Markdown</strong>, a simple text format. If you are comfortable with it, you can write it directly with <span class="ui">Edit Markdown</span>:</p>
+<pre><code># Experience
+
+## Graphic designer — North Studio
+2021 – present · Barcelona
+
+- Visual identity for 30 clients
+- Led a team of 4
+
+# Languages
+
+| Language | Level |
+|----------|-------|
+| Spanish  | C1    |</code></pre>
+            <p>Each top-level heading (<code>#</code>) is a <strong>section</strong> of the CV; second-level ones (<code>##</code>) are its entries.</p>
+            <div class="tip"><strong>Write it all down</strong>No need to trim: put in all your experience, even what won't go in every CV. You choose what shows in each one later (step 3).</div>
+            <p>To resize an image or icon, click it: a bar appears with its size and color.</p>
+          </div>
+        </article>
+
+        <article id="compose">
+          <h2 lang="es">3. Qué secciones salen</h2><h2 lang="en">3. Which sections show</h2>
+          <div lang="es">
+            <p>En <span class="ui">Composición</span> tienes la lista de secciones que se han encontrado en tu texto. Desde ahí puedes:</p>
+            <ul>
+              <li><strong>Ocultar</strong> una sección sin borrarla del texto.</li>
+              <li><strong>Cambiar el orden</strong> en que aparecen.</li>
+              <li><strong>Filtrar por etiquetas</strong>, para sacar solo lo relevante para un puesto.</li>
+              <li>Elegir cómo se muestra cada <strong>tabla</strong>: como tabla, lista, barras de nivel, etc.</li>
+              <li>Ocultar columnas de una tabla sin borrar ni cambiar el texto.</li>
+              <li><strong>Etiquetas</strong> empieza oculta; puedes mostrarla desde <strong>Columnas</strong> y seguirá sirviendo para filtrar. En <em>Avanzado</em>, la descripción también se controla desde ahí.</li>
+              <li>En cada sección con fechas detectadas, usa <strong>Mostrar fechas</strong> para ocultarlas sin tocar el texto. <strong>Formato de fechas</strong> cambia su aspecto: con el tipo de sección <em>Timeline</em> van a una columna; con <em>General</em>, se quedan en su título o texto y el rango recibe formato inline. Puedes elegir el tipo en el desplegable <strong>Tipo de sección</strong>.</li>
+            </ul>
+            <p>En cada tabla puedes ocultar columnas y usar «Mostrar fechas». Tu texto no cambia nunca: solo cambia lo que se ve en el CV.</p>
+          </div>
+          <div lang="en">
+            <p><span class="ui">Composition</span> lists the sections found in your text. From there you can:</p>
+            <ul>
+              <li><strong>Hide</strong> a section without deleting it from the text.</li>
+              <li><strong>Reorder</strong> sections.</li>
+              <li><strong>Filter by tags</strong>, to keep only what matters for a given job.</li>
+              <li>Choose how each <strong>table</strong> is shown: as a table, a list, level bars and so on.</li>
+              <li>Hide table columns without deleting or changing the text.</li>
+              <li><strong>Tags</strong> starts hidden; you can show it from <strong>Columns</strong> and still filter by its values. In <em>Advanced</em>, description visibility is controlled there too.</li>
+              <li>For each section with detected dates, use <strong>Show dates</strong> to hide them without changing the text. <strong>Date formatting</strong> changes their appearance: with section type <em>Timeline</em> they move to a date column; with <em>General</em> they stay in the heading or text and the range is formatted inline. Choose the type in the <strong>Section type</strong> dropdown.</li>
+            </ul>
+            <p>You can hide columns and use “Show dates” for each table. Your text never changes: only what shows in the CV does.</p>
+          </div>
+        </article>
+
+        <article id="design">
+          <h2 lang="es">4. Elegir y cambiar el diseño</h2><h2 lang="en">4. Choosing the design</h2>
+          <div lang="es">
+            <p>En <span class="ui">Layout</span> está el selector de diseño. <span class="ui">Ver todos los diseños</span> te los enseña todos con <em>tu</em> CV dentro, para elegir de un vistazo.</p>
+            <p>Los diseños incluidos no se modifican directamente. Para retocar uno:</p>
+            <ol>
+              <li>Pulsa <span class="ui">Personalizar este diseño</span>. Se crea tu propia copia.</li>
+              <li>Cambia lo que quieras en <span class="ui">Layout</span> (columnas, foto, márgenes), <span class="ui">Tema</span> (colores, estilo de títulos) y <span class="ui">Formato</span> (fuentes y tamaños).</li>
+              <li>Atajo: elige en la Vista previa el modo <span class="ui">Layout</span>, <span class="ui">Tema</span> o <span class="ui">Formato</span> y haz clic en la parte que quieres cambiar.</li>
+            </ol>
+            <p>En <span class="ui">Tema</span> encontrarás los colores y los elementos repetidos: título de sección, chips y degradado de los badges. En <span class="ui">Formato</span> puedes cambiar las fuentes, tamaños, pesos y alineación de todo el texto o de cada elemento por separado.</p>
+            <p>¿Te gusta el color de un diseño y la estructura de otro? Usa <span class="ui">Tomar el layout / tema / formato de…</span>: copia solo esa parte y deja el resto como estaba.</p>
+            <div class="tip"><strong>Sin miedo</strong>Cambiar de diseño no toca tu texto, y <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace también los cambios de diseño.</div>
+            <p>También puedes <strong>importar un diseño</strong> en ZIP desde <span class="ui">Archivo</span> y exportar el tuyo para compartirlo.</p>
+          </div>
+          <div lang="en">
+            <p>The design selector is in <span class="ui">Layout</span>. <span class="ui">See all designs</span> shows every one with <em>your</em> CV inside, so you can choose at a glance.</p>
+            <p>Built-in designs are not edited directly. To adjust one:</p>
+            <ol>
+              <li>Press <span class="ui">Customize this design</span>. This makes your own copy.</li>
+              <li>Change what you like in <span class="ui">Layout</span> (columns, photo, margins), <span class="ui">Theme</span> (colors, title style) and <span class="ui">Format</span> (fonts and sizes).</li>
+              <li>Shortcut: choose <span class="ui">Layout</span>, <span class="ui">Theme</span> or <span class="ui">Format</span> in the Preview's mode selector, then click the part you want to change.</li>
+            </ol>
+            <p><span class="ui">Theme</span> contains the colors and repeated elements: section titles, chips and badge gradients. <span class="ui">Format</span> changes fonts, sizes, weights and alignment for the whole document or for individual text elements.</p>
+            <p>Like one design's colors and another's structure? Use <span class="ui">Take the layout / theme / format of…</span>: it copies just that part and leaves the rest as it was.</p>
+            <div class="tip"><strong>No risk</strong>Switching designs never touches your text, and <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes design changes too.</div>
+            <p>You can also <strong>import a design</strong> as a ZIP from <span class="ui">File</span>, and export yours to share it.</p>
+          </div>
+        </article>
+
+        <article id="languages">
+          <h2 lang="es">5. Idiomas</h2><h2 lang="en">5. Languages</h2>
+          <div lang="es">
+            <p>Hay dos idiomas independientes:</p>
+            <ul>
+              <li><strong>El de la app</strong> (menús y botones): en el engranaje, arriba a la derecha.</li>
+              <li><strong>El del CV</strong> (títulos automáticos como «Experiencia» o «actualidad»): en el selector con el icono de página, arriba, o en la cabecera de <span class="ui">Contenido</span>.</li>
+            </ul>
+            <p>Tu texto lo traduces tú: el selector cambia lo que la app escribe por ti. Además de español, inglés, francés y alemán, puedes añadir otro idioma en el selector con el botón <strong>+</strong>: escribe su código de 2 o 3 letras y su nombre.</p>
+          </div>
+          <div lang="en">
+            <p>There are two separate languages:</p>
+            <ul>
+              <li><strong>The app's</strong> (menus and buttons): in the gear menu, top right.</li>
+              <li><strong>The CV's</strong> (automatic titles such as "Experience" or "present"): in the selector with the page icon at the top, or in the <span class="ui">Content</span> heading.</li>
+            </ul>
+            <p>You translate your own text: the selector changes what the app writes for you. Besides Spanish, English, French and German, you can add another language from the selector with the <strong>+</strong> button: enter its 2- or 3-letter code and name.</p>
+          </div>
+        </article>
+
+        <article id="export">
+          <h2 lang="es">6. Exportar</h2><h2 lang="en">6. Exporting</h2>
+          <div lang="es">
+            <p>Todo está en <span class="ui">Archivo</span>:</p>
+            <table>
+              <tr><th>Formato</th><th>Cuándo usarlo</th></tr>
+              <tr><td><strong>PDF</strong></td><td>Casi siempre. Sale igual que la vista previa, con texto real (se puede seleccionar y buscar). El método recomendado es «Descarga directa (vectorial)».</td></tr>
+              <tr><td><strong>DOCX</strong></td><td>Cuando te piden un Word editable. Es un documento sencillo: lleva tu contenido, no todo el diseño.</td></tr>
+              <tr><td><strong>HTML</strong></td><td>Una página web de un solo archivo con tu CV, para colgarla o enviarla.</td></tr>
+            </table>
+            <div class="tip"><strong>Antes de exportar</strong>Mira la Vista previa en modo <span class="ui">Páginas</span>: los saltos de página que ves son los del PDF.</div>
+          </div>
+          <div lang="en">
+            <p>Everything is in <span class="ui">File</span>:</p>
+            <table>
+              <tr><th>Format</th><th>When to use it</th></tr>
+              <tr><td><strong>PDF</strong></td><td>Almost always. It matches the preview, with real text (selectable and searchable). The recommended method is "Direct download (vector)".</td></tr>
+              <tr><td><strong>DOCX</strong></td><td>When someone asks for an editable Word file. It is a plain document: it carries your content, not the whole design.</td></tr>
+              <tr><td><strong>HTML</strong></td><td>A single-file web page with your CV, to host or send.</td></tr>
+            </table>
+            <div class="tip"><strong>Before exporting</strong>Check the Preview in <span class="ui">Pages</span> mode: the page breaks you see are the PDF's.</div>
+          </div>
+        </article>
+
+        <article id="save">
+          <h2 lang="es">7. Guardar y llevar tus datos</h2><h2 lang="en">7. Saving your data</h2>
+          <div lang="es">
+            <p>No hay que pulsar «guardar»: todo se guarda solo <strong>en tu navegador</strong>, en este dispositivo. Nada se envía a ningún servidor.</p>
+            <div class="warn"><strong>Haz una copia</strong>Si borras los datos del navegador o cambias de ordenador, el CV no viene contigo. En <span class="ui">Archivo</span> pulsa <span class="ui">Exportar perfil</span> de vez en cuando: obtienes un archivo .json con todo tu contenido.</div>
+            <p>Para recuperarlo, o para seguir en otro equipo, usa <span class="ui">Importar perfil</span> (o arrastra el archivo encima). El perfil lleva el contenido; los diseños propios se exportan aparte, en ZIP.</p>
+          </div>
+          <div lang="en">
+            <p>There is no "save" button: everything saves itself <strong>in your browser</strong>, on this device. Nothing is sent to any server.</p>
+            <div class="warn"><strong>Keep a copy</strong>If you clear your browser data or change computers, the CV does not come with you. In <span class="ui">File</span>, press <span class="ui">Export profile</span> now and then: you get a .json file with all your content.</div>
+            <p>To restore it, or to carry on on another device, use <span class="ui">Import profile</span> (or drop the file on it). The profile holds the content; your own designs are exported separately, as a ZIP.</p>
+          </div>
+        </article>
+
+        <article id="tips">
+          <h2 lang="es">8. Trucos</h2><h2 lang="en">8. Tips</h2>
+          <div lang="es">
+            <ul>
+              <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> deshacen y rehacen cualquier cambio, de texto o de diseño.</li>
+              <li><strong>Un CV por puesto:</strong> en lugar de duplicar textos, oculta secciones o filtra por etiquetas en Composición, y exporta.</li>
+              <li><strong>Añadir icono</strong> (barra del editor) busca iconos libres de uso para tus contactos o habilidades. Necesita conexión.</li>
+              <li>El <strong>modo oscuro</strong>, la posición de las pestañas y cuántos pasos se pueden deshacer están en el engranaje. El modo oscuro no afecta al CV.</li>
+              <li>Si algo de los paneles se ha descolocado, <span class="ui">Layout</span> en «Restablecer valores» (engranaje) los deja como al principio.</li>
+            </ul>
+          </div>
+          <div lang="en">
+            <ul>
+              <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> undo and redo any change, text or design.</li>
+              <li><strong>One CV per job:</strong> instead of duplicating text, hide sections or filter by tags in Composition, then export.</li>
+              <li><strong>Add icon</strong> (editor toolbar) searches freely licensed icons for your contacts or skills. Needs a connection.</li>
+              <li><strong>Dark mode</strong>, the tab position and how many steps you can undo are in the gear menu. Dark mode never affects the CV.</li>
+              <li>If the panels got muddled, <span class="ui">Layout</span> (gear menu, Reset to defaults) puts them back as they started.</li>
+            </ul>
+          </div>
+        </article>
+
+        <p class="end"><a class="btn" href="index.html"><span lang="es">Abrir el editor</span><span lang="en">Open the editor</span> →</a></p>
+      </main>
+    </div>
+
+    <footer><a href="landing.html">← cv builder</a></footer>
+  </div>
+
+  <script>
+    // Same language switch as landing.html (shared key).
+    (function () {
+      var root = document.documentElement, key = "cvb-landing-lang";
+      function set(lang) {
+        root.dataset.lang = lang; root.lang = lang;
+        document.querySelectorAll("[data-set-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.setLang === lang)); });
+        document.title = lang === "es" ? "cv builder — guía" : "cv builder — guide";
+      }
+      var saved = null;
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      set(saved === "es" || saved === "en" ? saved : (/^es\b/i.test(navigator.language || "") ? "es" : "en"));
+      document.querySelectorAll("[data-set-lang]").forEach(function (b) {
+        b.addEventListener("click", function () { set(b.dataset.setLang); try { localStorage.setItem(key, b.dataset.setLang); } catch (e) {} });
+      });
+    })();
+  </script>
+</body>
+</html>

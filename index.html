@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f5f6f8">
+  <!-- Applies the saved theme before anything paints, so dark mode never flashes bright (same key as app.js). -->
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem("cvb-cv-builder-v1") || "null");
+        if (!saved || saved.theme !== "dark") return;
+        var root = document.documentElement;
+        root.dataset.theme = "dark";
+        // Dark canvas until the stylesheets take over; removed afterwards so the theme variables rule.
+        root.style.backgroundColor = "#12181d";
+        root.style.colorScheme = "dark";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", "#12181d");
+        document.addEventListener("DOMContentLoaded", function () { root.style.backgroundColor = ""; root.style.colorScheme = ""; });
+      } catch (error) {}
+    })();
+  </script>
+  <!-- Until panels.js lays the panels out, show only the saved ones (default: content + preview), so the page never loads with every panel open. -->
+  <script>
+    (function () {
+      try {
+        var all = ["content", "composition", "layout", "theme", "format", "file", "preview"], keep = [];
+        var raw = localStorage.getItem("cvb-tiles-v2") || "";
+        all.forEach(function (id) { if (raw.indexOf('"' + id + '"') > -1) keep.push(id); });
+        if (!keep.length) keep = window.innerWidth <= 760 ? ["content"] : ["content", "preview"];
+        else if (window.innerWidth <= 760) keep = [keep[0]];
+        var css = all.filter(function (id) { return keep.indexOf(id) < 0; })
+          .map(function (id) { return '.panel[data-panel="' + id + '"]'; }).join(",");
+        if (!css) return;
+        var style = document.createElement("style");
+        style.textContent = css + "{display:none!important}";
+        document.head.appendChild(style);
+        document.addEventListener("DOMContentLoaded", function () { style.remove(); });
+      } catch (error) {}
+    })();
+  </script>
+  <meta name="description" content="Create, translate and design your CV section by section.">
+  <title>CV Editor</title>
+  <link rel="preload" href="fonts/google/DMSans-400-normal.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/google/DMSans-600-normal.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/google/DMSans-700-normal.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="fonts/fonts.css?v=20261217a">
+  <link rel="stylesheet" href="css/index.879c2aee0e.css"></head>
+<body>
+  <!-- Reading this file: every comment describes the element BELOW it. -->
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="CV Builder home"><span class="brand-mark">c</span>cv builder<span class="brand-dot">.</span></a>
+    <button type="button" class="panel-menu-button" id="panel-menu-button" aria-expanded="false" aria-controls="panel-menu"  data-i18n-aria-label="menuLabel" aria-label="Menu"><span class="panel-tab-icon" data-icon="menu-2" aria-hidden="true"></span></button>
+    <!-- Panel bar: click shows one editing panel (the preview keeps its state); Shift/Ctrl-click or the pin button
+         shows several side by side; on narrow screens only one panel is visible at a time (panels.js). -->
+    <nav class="panel-bar" id="panel-bar" aria-label="Panels">
+      <button type="button" class="panel-tab panel-group-button" id="panel-content-button" aria-expanded="false" aria-controls="panel-content-group"><span class="panel-tab-icon" data-icon="pencil" aria-hidden="true"></span><span class="panel-tab-label" data-i18n="tabContent">Content</span></button>
+      <button type="button" class="panel-tab" data-panel-tab="content"><span class="panel-tab-icon" data-icon="pencil" aria-hidden="true"></span><span class="panel-tab-label" data-i18n="tabContent">Content</span></button>
+      <button type="button" class="panel-tab panel-group-button" id="panel-group-button" aria-expanded="false" aria-controls="panel-group"><span class="panel-tab-icon" data-icon="brush" aria-hidden="true"></span><span class="panel-tab-label" data-i18n="tabDesign">Design</span></button>
+      <button type="button" class="panel-tab" data-panel-tab="composition"><span class="panel-tab-icon" data-icon="list-details" aria-hidden="true"></span><span class="panel-tab-label" data-i18n="tabComposition">Composition</span></button>
+      <button type="button" class="panel-tab" data-panel-tab="layout"><span class="panel-tab-icon" data-icon="layout-grid" aria-hidden="true"></span><span class="panel-tab-label" data-i18n="tabLayout">Layout</span></button>
+      <button type="button" class="panel-tab" data-panel-tab="theme"><span class="panel-tab-icon" data-icon="palette" aria-hidden="true"></span><span class="panel-tab-label" data-i18n="tabTheme">Theme</span></button>
+      <button type="button" class="panel-tab" data-panel-tab="format"><span class="panel-tab-icon" data-icon="typography" aria-hidden="true"></span><span class="panel-tab-label" data-i18n="tabFormat">Format</span></button>
+      <button type="button" class="panel-tab" data-panel-tab="preview"><span class="panel-tab-icon" data-icon="file-text" aria-hidden="true"></span><span class="panel-tab-label" data-i18n="tabPreview">Preview</span></button>
+      <button type="button" class="panel-tab" data-panel-tab="file"><span class="panel-tab-icon" data-icon="folder" aria-hidden="true"></span><span class="panel-tab-label" data-i18n="tabFile">File</span></button>
+    </nav>
+    <!-- Phones: hamburger button in the bottom bar opens this sheet with every panel (filled by panels.js). -->
+    <div class="panel-group" id="panel-content-group" role="group" aria-label="Content" hidden></div>
+    <div class="panel-group" id="panel-group" role="group" aria-label="Design" hidden></div>
+    <div class="panel-menu" id="panel-menu" role="dialog" aria-modal="true" aria-label="Menu" hidden></div>
+    <div class="topbar-actions">
+      <span class="save-status" id="save-status"><span class="status-dot"></span><span data-i18n="saved">Saved</span></span>
+      <!-- Phones only (no keyboard shortcuts there): the same undo/redo as Ctrl+Z / Ctrl+Y (history.js, undoRedo). -->
+      <button class="button view-button history-button" id="undo-button" type="button" data-i18n-aria-label="undoLabel" aria-label="Undo" data-i18n-title="undoLabel" title="Undo"><span aria-hidden="true" data-icon="arrow-back-up"></span></button>
+      <button class="button view-button history-button" id="redo-button" type="button" data-i18n-aria-label="redoLabel" aria-label="Redo" data-i18n-title="redoLabel" title="Redo"><span aria-hidden="true" data-icon="arrow-forward-up"></span></button>
+      <!-- Desktop: CV language (the icon shows the code; the select is invisible on top). The Content panel has its own select (#language-select-panel); app.js keeps both in step. -->
+      <label class="ui-language" id="cv-language-slot" data-i18n-title="language" title="CV language">
+        <span role="img" data-i18n-aria-label="language" aria-label="CV language" data-i18n-title="language" title="CV language" data-cv-lang-icon></span>
+            <select id="language-select" data-i18n-aria-label="language" aria-label="CV language" data-i18n-title="language" title="CV language">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+        </select>
+      </label>
+      <div class="tabs-menu">
+        <button class="button view-button" id="tabs-menu-button" type="button" aria-expanded="false" aria-controls="tabs-menu-pop" data-i18n-aria-label="settingsTitle" aria-label="Settings" data-i18n-title="settingsTitle" title="Settings"><span aria-hidden="true" data-icon="settings"></span></button>
+        <div class="tabs-menu-pop" id="tabs-menu-pop" hidden>
+          <!-- One menu for the view and the personal settings (user-settings.js); phones have the same rows in the hamburger sheet. -->
+          <div class="menu-col">
+          <p class="eyebrow" data-i18n="viewMenu">View</p>
+          <div class="theme-row">
+            <span class="control-label" data-i18n="appearance">Appearance</span>
+            <div id="theme-seg"></div>
+          </div>
+          <div class="export-settings tabs-menu-settings">
+            <span class="control-label" data-i18n="uiLanguage">App language</span>
+            <span class="select-wrap"><select id="ui-language-select" data-i18n-aria-label="uiLanguage" aria-label="App language">
+                <option value="es">Español</option>
+                <option value="en">English</option>
+                <option value="fr">Français</option>
+                <option value="de">Deutsch</option>
+              </select><span class="chevron">⌄</span></span>
+          </div>
+          <p class="tabs-menu-sub tabs-menu-desktop" data-i18n="tabsSettings">Tabs</p>
+          <label class="reader-toggle-row tabs-menu-desktop"><input type="checkbox" id="tabs-names" checked><span data-i18n="tabsNames">Show labels on the tabs</span></label>
+        <div class="export-settings tabs-menu-settings tabs-menu-desktop">
+            <span class="control-label" data-i18n="tabsPosition">Position</span>
+            <span class="select-wrap"><select id="tabs-position" aria-label="Position">
+                <option value="top" data-i18n="tabsPosTop">Top bar</option>
+                <option value="left" data-i18n="tabsPosLeft">Left side</option>
+                <option value="bottom" data-i18n="tabsPosBottom">Bottom bar</option>
+              </select><span class="chevron">⌄</span></span>
+            <span class="control-label" data-i18n="tabsSize">Size</span>
+            <span class="select-wrap"><select id="tabs-size" aria-label="Size">
+                <option value="small" data-i18n="tabsSizeSmall">Small</option>
+                <option value="medium" data-i18n="tabsSizeMedium">Medium</option>
+                <option value="large" data-i18n="tabsSizeLarge">Large</option>
+              </select><span class="chevron">⌄</span></span>
+          </div>
+          </div>
+          <div class="menu-col">
+          <p class="eyebrow" data-i18n="settingsEditing">Editing</p>
+          <label class="reader-toggle-row"><input type="checkbox" id="setting-performance"><span data-i18n="settingsPerformance">Performance mode</span></label>
+          <p class="reader-hint" data-i18n="settingsPerformanceHint">The preview updates when you pause typing. Useful for CVs with many images.</p>
+          <div class="export-settings tabs-menu-settings">
+            <span class="control-label" data-i18n="settingsUndoSteps">Undo steps</span>
+            <span class="select-wrap"><select id="setting-undo-steps" data-i18n-aria-label="settingsUndoSteps" aria-label="Undo steps">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+                <option value="150">150</option>
+              </select><span class="chevron">⌄</span></span>
+          </div>
+          </div>
+          <div class="menu-col reset-menu-col">
+            <p class="eyebrow" data-i18n="resetDefaultsTitle">Reset to defaults</p>
+            <div class="reset-default-actions">
+              <button class="button" type="button" data-reset-action="content" data-i18n="resetContent" data-i18n-title="resetContentHint" title="Resets the CV text, images, and Composition settings to the starter content">Content</button>
+              <div class="reset-default-divider" role="separator"></div>
+              <button class="button" type="button" data-reset-action="settings" data-i18n="resetSettings" data-i18n-title="resetSettingsHint" title="Resets the app language, appearance, panels, and editing preferences">Settings</button>
+              <button class="button" id="view-reset-sizes" type="button" data-i18n="tabLayout" data-i18n-title="viewResetSizes" title="Reset layout">Layout</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell" id="panel-stack">
+    <!-- Content: what I write. The document editor is moved into #editor-fields at runtime. -->
+    <section class="panel editor-panel" data-panel="content" aria-label="Content">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow" data-i18n="workspace">YOUR WORKSPACE</p>
+          <h1 data-i18n="buildCv">Build your CV</h1>
+        </div>
+        <label class="setting-control heading-language">
+          <span class="control-label" data-i18n="language">CV language</span>
+          <span class="select-wrap"><span class="setting-symbol" role="img" data-i18n-aria-label="language" aria-label="CV language" data-cv-lang-icon></span>
+            <span class="cv-lang-name" data-cv-lang-name></span>
+            <select id="language-select-panel" data-i18n-aria-label="language" aria-label="CV language">
+              <option value="es">Español</option>
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+            </select><span class="chevron">⌄</span>
+          </span>
+        </label>
+      </div>
+
+      <!-- Desktop: header of the Details part (language + CV identity); its button minimizes / restores that part. -->
+      <div class="details-head">
+        <span class="details-head-icon" data-icon="id" aria-hidden="true"></span>
+        <div class="details-head-text">
+          <strong data-i18n="contentDetails">Details</strong>
+          <span class="details-head-sub" id="details-sub" data-i18n="contentDetailsHint">Name, title and photos</span>
+        </div>
+        <button type="button" class="details-toggle" id="details-toggle" aria-expanded="true"><span class="details-toggle-icon" data-icon="minus" aria-hidden="true"></span></button>
+      </div>
+
+
+      <!-- Identity fields; the document editor is moved here at runtime. -->
+      <div class="editor-fields" id="editor-fields">
+        <div class="identity-fields">
+          <strong class="identity-fields-title" data-i18n="cvIdentity">CV identity</strong>
+          <div class="field-grid">
+            <label class="field"><span data-i18n="fullName">Full name</span><input data-field="name" autocomplete="name" placeholder="e.g. Alex Morgan"></label>
+            <label class="field"><span data-i18n="pronouns">Pronouns (optional)</span><input data-field="pronouns" placeholder="e.g. she/her, he/him, they/them"></label>
+            <label class="field"><span data-i18n="jobTitle">Professional title</span><input data-field="title" placeholder="e.g. Product designer"></label>
+          </div>
+          <div class="identity-photo-control">
+            <img class="profile-photo-thumbnail" id="profile-photo-thumbnail" alt="" hidden>
+            <label class="button button-photo-upload"><span data-i18n="choosePhoto">Choose photo</span><input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+            <button class="button button-photo-remove" id="remove-profile-photo" type="button" data-i18n="removePhoto" hidden>Remove photo</button>
+            <span class="photo-message" id="photo-message" role="status" aria-live="polite"></span>
+          </div>
+          <div class="identity-photo-control" id="cover-photo-control" hidden>
+            <img class="profile-photo-thumbnail" id="cover-photo-thumbnail" alt="" hidden>
+            <label class="button button-photo-upload"><span data-i18n="chooseCover">Choose cover</span><input id="cover-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+            <button class="button button-photo-remove" id="remove-cover-photo" type="button" data-i18n="removeCover" hidden>Remove cover</button>
+            <span class="photo-message" id="cover-message" role="status" aria-live="polite"></span>
+          </div>
+          <div class="identity-photo-control" id="footer-image-control" hidden>
+            <img class="profile-photo-thumbnail" id="footer-image-thumbnail" alt="" hidden>
+            <label class="button button-photo-upload"><span data-i18n="chooseFooterImage">Choose footer image</span><input id="footer-image-input" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+            <button class="button button-photo-remove" id="remove-footer-image" type="button" data-i18n="removeFooterImage">Remove footer image</button>
+            <span class="photo-message" id="footer-image-message" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Each Markdown heading becomes a section of the sheet. -->
+      <div class="doc-editor" id="doc-editor" hidden>
+        <p class="section-hint" data-i18n="docHint"></p>
+
+        <div class="doc-tools-box">
+          <div class="doc-table-toolbar">
+            <div class="doc-tools-actions">
+            <div class="dropdown-button-container">
+              <button class="button button-save-profile" id="doc-insert-table" type="button" data-i18n="docInsertTable">
+                ＋ Insert table
+                <span class="dropdown-arrow">▼</span>
+              </button>
+              <div class="dropdown-content">
+                <a href="#" class="dropdown-option" data-value="basic" data-i18n="docTableBasic">Basic table</a>
+                <a href="#" class="dropdown-option" data-value="tags" data-i18n="docTableTags">With tags</a>
+                <a href="#" class="dropdown-option" data-value="levels" data-i18n="docTableLevels">With level and tags</a>
+              </div>
+            </div>
+            <button class="button button-save-profile" id="doc-insert-image" type="button" data-i18n="docInsertImage">＋ Insert image</button>
+            <button class="button button-save-profile" id="doc-insert-icon" type="button" data-i18n="docInsertIcon">＋ Add icon</button>
+            <span class="sid-paste"><button class="button button-save-profile" id="doc-paste-sid" type="button" aria-haspopup="menu" aria-expanded="false" data-i18n="sidPaste"># Paste ID</button><span class="sid-paste-menu" id="doc-paste-sid-menu" role="menu" hidden></span></span>
+            <input id="doc-image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <span class="table-image-error" id="doc-image-error" role="status" aria-live="polite"></span>
+            </div>
+            <div class="doc-image-tools" id="doc-image-tools" hidden>
+              <span class="doc-sel-title" data-i18n="docSelImages">Images</span> <span id="doc-sel-count"></span>
+              <button type="button" class="button" id="doc-sel-all"><span class="doc-sel-long" data-i18n="docSelAll">All images</span><span class="doc-sel-short" data-i18n="docSelAllShort">All</span></button>
+              <label class="doc-sel-size"><span id="doc-sel-size-label" class="doc-sel-long" data-i18n="docSelSize">Size (%)</span> <input type="range" id="doc-sel-size-range" min="10" max="300" step="5" value="100"> <input type="number" id="doc-sel-size" min="10" max="300" step="5"><span class="doc-sel-short" aria-hidden="true">%</span></label>
+              <label class="doc-sel-equalize" data-i18n-title="docSelEqualizeHint" title="Off: sizes keep their proportions. On: all selected images get the same size."><input type="checkbox" id="doc-sel-equalize"> <span class="doc-sel-long" data-i18n="docSelEqualize">Same size for all</span><span class="doc-sel-short" data-i18n="docSelEqualizeShort">Equalize</span></label>
+              <label><span class="doc-sel-color-label" data-i18n="docSelColor">Color</span> <input type="color" id="doc-sel-color" value="#000000"></label>
+              <span class="table-image-error" id="doc-sel-message" role="status" aria-live="polite"></span>
+              <button type="button" class="doc-sel-close" id="doc-sel-close" data-i18n-title="docSelClose" data-i18n-aria-label="docSelClose" title="Close" aria-label="Close"><span data-icon="x" aria-hidden="true"></span></button>
+            </div>
+            <div class="doc-tools-hints">
+            <p class="doc-tools-hint" data-i18n="docSelectHint"></p>
+            </div>
+          </div>
+
+          <div class="field field-spaced doc-markdown-field">
+            <textarea id="doc-markdown" class="section-markdown-editor doc-markdown" data-doc-markdown rows="20" spellcheck="true"></textarea>
+          </div>
+        </div>
+        
+      </div>
+      <p class="editor-footnote"><span class="lock-icon" data-icon="lock" aria-hidden="true"></span><span data-i18n="privateNote">Your data is kept in the browser's site data, not as a file on your device, and is not sent to any server. Clearing the browser data erases it: we recommend exporting your profile to keep it safe.</span></p>
+    </section>
+
+    <!-- Composition: which sections appear, in what order and where. -->
+    <section class="panel editor-panel" data-panel="composition" aria-label="Composition">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow" data-i18n="tabComposition">COMPOSITION</p>
+          <p class="section-hint" data-i18n="compositionHint">Choose which sections appear, in what order and where.</p>
+        </div>
+      </div>
+      <div class="doc-editor doc-composition" id="doc-composition">
+        <label class="field field-spaced"><span data-i18n="docLevel">Heading that defines a section</span>
+          <select id="doc-level"><option value="1"># - H1</option><option value="2">## - H2</option><option value="3">### - H3</option></select>
+        </label>
+
+        <!-- What reaches the sheet: visibility, tag filters and table layout. -->
+        <div class="controls-box display-panel">
+          <div id="doc-filters"></div>
+          <p class="eyebrow doc-sections-title" data-i18n="docSections">SECCIONES DETECTADAS</p>
+          <div class="doc-sections" id="doc-sections"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layout: edits the design in use (design-settings.js, mounted by design-panels.js). -->
+    <section class="panel editor-panel design-panel" data-panel="layout" data-axis="layout" aria-label="Layout">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow" data-i18n="tabLayout">LAYOUT</p>
+          <p class="section-hint" data-i18n="layoutHint">Where things go on the page.</p>
+        </div>
+      </div>
+      <div class="settings-row settings-row-single">
+        <label class="setting-control">
+          <span class="control-label" data-i18n="design">Design</span>
+          <span class="select-wrap"><span class="setting-symbol">◈</span>
+            <select id="design-select" aria-label="Design">
+              <option value="modern" data-i18n="modern">Modern</option>
+              <option value="classic" data-i18n="classic">Classic</option>
+              <option value="minimal" data-i18n="minimal">Minimal</option>
+              <option value="executive" data-i18n="executive">Executive</option>
+              <option value="timeline" data-i18n="timeline">Timeline</option>
+              <option value="sidebar" data-i18n="sidebar">Sidebar</option>
+              <option value="elegant" data-i18n="elegant">Elegant</option>
+              <option value="cafe" data-i18n="cafe">Coffee shop</option>
+              <option value="editorial" data-i18n="editorial">Editorial</option>
+              <option value="profile" data-i18n="profile">Profile</option>
+            </select><span class="chevron">⌄</span>
+          </span>
+        </label>
+        <button type="button" class="text-button gallery-open" id="design-gallery-button"><span data-icon="layout-grid" aria-hidden="true"></span> <span data-i18n="galleryOpen">See all designs</span></button>
+      </div>
+      <div class="design-manage" data-design-manage hidden>
+        <!-- Hidden on purpose (owner, 2026-12-19): rename, duplicate and delete live in the design's "⋯" menu and trash button.
+             The elements stay so those actions and the library script keep working. -->
+        <label class="studio-field" hidden>
+          <span data-i18n="libName">Design name</span>
+          <input id="design-name" type="text" maxlength="60" autocomplete="off">
+        </label>
+        <div class="design-manage-actions" hidden>
+          <button type="button" class="text-button" id="design-duplicate" data-i18n="libDuplicate">Duplicate</button>
+          <button type="button" class="text-button delete-template" id="design-delete" data-i18n="libDelete">Delete</button>
+          <span class="studio-message" data-design-status role="status" aria-live="polite"></span>
+        </div>
+        <!-- Only for a design made of code (an imported package). -->
+        <div class="design-code" id="design-code" hidden>
+          <!-- Only when the design has a footer image slot (manifest "slots": { "footer": true }). -->
+          <label class="studio-field" id="design-footer-pages-field" hidden><span data-i18n="libFooterPages">Footer image</span>
+            <span class="select-wrap"><select id="design-footer-pages"><option value="all" data-i18n="libFooterAll">On every page</option><option value="last" data-i18n="libFooterLast">On the last page only</option></select></span></label>
+          <label class="studio-field"><span data-i18n="libHtml">HTML</span><textarea id="design-code-html" class="studio-code" spellcheck="false" maxlength="1048576" rows="12"></textarea></label>
+          <label class="studio-field"><span data-i18n="libCss">CSS</span><textarea id="design-code-css" class="studio-code" spellcheck="false" maxlength="524288" rows="14"></textarea></label>
+          <details class="studio-markers">
+            <summary data-i18n="libMarkers">Available markers</summary>
+            <p>{{name}} {{pronouns}} {{title}} {{email}} {{phone}} {{location}} {{website}} {{contact}} {{photo}} {{summary}} {{links}} {{information}} {{infofirst}} {{contactbox}} {{flow}} {{experience}} {{education}} {{skills}} {{languages}} {{tools}} {{projects}} {{certifications}} {{free}}</p>
+            <p data-i18n="libMarkersZones">Zones: give the containers the classes cv-zone-main, cv-zone-side (columns), cv-zone-corner (header corner), cv-zone-header (header contact line) and cv-zone-split (on the columns' box: the full-width zone goes right before it), so Composition and dragging in the preview can place sections there.</p>
+            <p data-i18n="libMarkersSafety">Scripts, forms, external images and fonts are removed for safety. Only system fonts are available.</p>
+          </details>
+        </div>
+      </div>
+      <div class="design-tools" data-design-tools>
+        <button type="button" class="text-button" data-settings-undo data-i18n="settingsUndo">↶ Undo</button>
+        <button type="button" class="text-button" data-settings-redo data-i18n="settingsRedo">↷ Redo</button>
+        <span class="studio-message" data-settings-status role="status" aria-live="polite"></span>
+      </div>
+      <div class="design-notice" data-design-notice hidden></div>
+      <nav class="studio-jump panel-jump" data-settings-jump hidden></nav>
+      <div class="design-settings-root" data-settings-root></div>
+    </section>
+
+    <!-- Theme: edits the design in use (design-settings.js, mounted by design-panels.js). -->
+    <section class="panel editor-panel design-panel" data-panel="theme" data-axis="theme" aria-label="Theme">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow" data-i18n="tabTheme">THEME</p>
+          <p class="section-hint" data-i18n="themeHint">Colors and how the elements look.</p>
+        </div>
+      </div>
+      <div class="design-tools" data-design-tools>
+        <button type="button" class="text-button" data-settings-undo data-i18n="settingsUndo">↶ Undo</button>
+        <button type="button" class="text-button" data-settings-redo data-i18n="settingsRedo">↷ Redo</button>
+        <span class="studio-message" data-settings-status role="status" aria-live="polite"></span>
+      </div>
+      <div class="design-notice" data-design-notice hidden></div>
+      <nav class="studio-jump panel-jump" data-settings-jump hidden></nav>
+      <div class="design-settings-root" data-settings-root></div>
+    </section>
+
+    <!-- Format: edits the design in use (design-settings.js, mounted by design-panels.js). -->
+    <section class="panel editor-panel design-panel" data-panel="format" data-axis="format" aria-label="Format">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow" data-i18n="tabFormat">FORMAT</p>
+          <p class="section-hint" data-i18n="formatHint">How the text is written.</p>
+        </div>
+      </div>
+      <div class="design-tools" data-design-tools>
+        <button type="button" class="text-button" data-settings-undo data-i18n="settingsUndo">↶ Undo</button>
+        <button type="button" class="text-button" data-settings-redo data-i18n="settingsRedo">↷ Redo</button>
+        <span class="studio-message" data-settings-status role="status" aria-live="polite"></span>
+      </div>
+      <div class="design-notice" data-design-notice hidden></div>
+      <nav class="studio-jump panel-jump" data-settings-jump hidden></nav>
+      <div class="design-settings-root" data-settings-root></div>
+    </section>
+
+    <!-- File: CV export (PDF, Word) and profile export/import. -->
+    <section class="panel editor-panel" data-panel="file" aria-label="File">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow" data-i18n="tabFile">FILE</p>
+        </div>
+      </div>
+      <!-- Everything: the profile and every design of this browser in one ZIP (js/panels/design-library.js). -->
+      <div class="profile-manager export-all">
+        <div class="profile-manager-heading">
+          <div><p class="eyebrow" data-i18n="exportAllTitle">EVERYTHING</p><p class="section-hint" data-i18n="exportAllHint">Your profile and all your designs in one ZIP, to keep a copy or move them to another browser. Importing it replaces the current CV.</p></div>
+        </div>
+        <div class="profile-controls">
+          <button class="button button-import-profile" id="import-all-button" type="button"><span class="button-icon" data-icon="file-type-zip" aria-hidden="true"></span><span data-i18n="importAll">Import everything</span></button>
+          <button class="button button-dark" id="export-all-button" type="button"><span class="button-icon" data-icon="file-type-zip" aria-hidden="true"></span><span data-i18n="exportAll">Download everything</span></button>
+          <input id="import-all-input" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+        </div>
+        <p class="profile-message" id="export-all-message" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="profile-manager">
+        <div class="profile-manager-heading">
+          <div><p class="eyebrow" data-i18n="profiles">CV PROFILE</p><p class="section-hint" data-i18n="profilesHint">Import or export your profile as a JSON file, or drop it here</p></div>
+          <span class="profile-device-icon" aria-hidden="true">⇄</span>
+        </div>
+        <div class="profile-controls">
+          <button class="button button-import-profile" id="import-profile-button" type="button"><span class="button-icon" data-icon="file-type-json" aria-hidden="true"></span><span data-i18n="importProfile">Import profile</span></button>
+          <button class="button button-dark" id="export-profile-button" type="button"><span class="button-icon" data-icon="file-type-json" aria-hidden="true"></span><span data-i18n="exportProfile">Export profile</span></button>
+
+          <!-- Hidden file picker, opened by the Import button. -->
+          <input id="profile-file-input" type="file" accept=".json,application/json" hidden>
+        </div>
+        <!-- Only shown after importing an old profile that carried its design (see app.js, setLegacyDesign). -->
+        <div class="profile-legacy" id="profile-legacy-design" hidden>
+          <label class="profile-legacy-toggle" id="profile-legacy-label"><input type="checkbox" id="profile-legacy-toggle"> <span data-i18n="legacyProfileDesign">Also apply the design from this file</span></label>
+          <p class="section-hint" id="profile-legacy-hint"></p>
+        </div>
+        <p class="profile-message" id="profile-message" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- Designs: import / export a design package (js/panels/design-library.js). -->
+      <div class="profile-manager design-files">
+        <div class="profile-manager-heading">
+          <div><p class="eyebrow" data-i18n="designFiles">DESIGNS</p><p class="section-hint" data-i18n="libFileHint">Import a design from a ZIP or a folder, or drop it here. Export the one in use, with its fonts.</p></div>
+        </div>
+        <div class="profile-controls">
+          <!-- One Import button: a small menu offers a ZIP or a folder (a phone has no folder picker: then it opens the ZIP picker). -->
+          <div class="import-choice">
+            <button class="button button-import-profile" id="design-import" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="design-import-menu"><span class="button-icon" data-icon="package-import" aria-hidden="true"></span><span data-i18n="libImport">Import design</span><span class="button-icon" data-icon="chevron-down" data-menu-arrow aria-hidden="true"></span></button>
+            <div class="import-menu" id="design-import-menu" role="menu" hidden>
+              <button type="button" role="menuitem" id="design-import-zip"><span class="button-icon" data-icon="file-type-zip" aria-hidden="true"></span><span>ZIP</span></button>
+              <button type="button" role="menuitem" id="design-import-folder"><span class="button-icon" data-icon="folder" aria-hidden="true"></span><span data-i18n="libImportFolder">Folder</span></button>
+            </div>
+          </div>
+          <button class="button button-dark" id="design-export" type="button"><span class="button-icon" data-icon="package-export" aria-hidden="true"></span><span data-i18n="libExport">Export design in use</span></button>
+          <input id="design-import-input" type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden>
+          <input id="design-import-folder-input" type="file" webkitdirectory multiple hidden>
+        </div>
+        <p class="studio-message" data-design-status role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="profile-manager export-manager">
+        <div class="profile-manager-heading">
+          <div><p class="eyebrow">PDF</p></div>
+        </div>
+        <div class="export-settings export-settings-inline">
+                    <span class="control-label" data-i18n="exportMethod">Method</span>
+          <span class="select-wrap"><span class="setting-symbol">⇩</span>
+            <select id="export-method" aria-label="PDF export method">
+              <option value="vector" data-i18n="exportMethodVector">Direct download (vector, recommended)</option>
+              <option value="image" data-i18n="exportMethodDirect">Direct download (image)</option>
+              <option value="print" data-i18n="exportMethodPrint">Browser print (vector)</option>
+            </select><span class="chevron">⌄</span>
+          </span>
+          <label class="export-check" data-export-image-only><input type="checkbox" id="export-text-layer"> <span data-i18n="exportTextLayer">Text layer (searchable and selectable)</span></label>
+          <span class="control-label" data-export-download-only data-i18n="exportQuality">Image quality (sharpness vs file size)</span>
+          <span class="select-wrap" data-export-download-only><span class="setting-symbol">◐</span>
+            <select id="export-quality" aria-label="Image quality">
+              <option value="draft" data-i18n="exportQualityDraft">Draft: smaller file</option>
+              <option value="standard" data-i18n="exportQualityStandard">Standard</option>
+              <option value="high" data-i18n="exportQualityHigh">High: sharper, larger file</option>
+            </select><span class="chevron">⌄</span>
+          </span>
+          <p class="section-hint" id="export-method-hint"></p>
+        </div>
+        <div class="export-controls">
+          <button class="button button-dark" id="print-button" type="button"><span class="button-icon" data-icon="file-type-pdf" aria-hidden="true"></span><span data-i18n="download">Export PDF</span></button>
+        </div>
+      </div>
+
+      <div class="profile-manager export-manager">
+        <div class="profile-manager-heading">
+          <div><p class="eyebrow" data-i18n="exportEditable">Editable formats</p></div>
+        </div>
+        <div class="export-controls">
+          <button class="button button-dark" id="docx-button" type="button"><span class="button-icon" data-icon="file-type-docx" aria-hidden="true"></span><span data-i18n="downloadDocx">Export DOCX</span></button>
+          <button class="button button-dark" id="html-button" type="button"><span class="button-icon" data-icon="file-type-html" aria-hidden="true"></span><span data-i18n="downloadHtml">Export HTML</span></button>
+        </div>
+        <p class="section-hint" data-i18n="docxNote">The Word file is a plain, editable document: its look differs from the PDF. For an editable copy that keeps the design, use HTML.</p>
+      </div>
+    </section>
+
+    <section class="panel preview-panel" data-panel="preview" aria-label="CV preview">
+      <div class="preview-toolbar">
+        <div><span class="live-label" data-i18n="livePreview">LIVE PREVIEW</span></div>
+        <div class="preview-tools">
+          <span class="page-mode-wrap"><span class="page-mode-icon" id="page-mode-icon" data-icon="files" aria-hidden="true"></span><select class="page-mode" id="page-mode" aria-label="Page view"><option value="pages" data-i18n="pageModePages">Pages</option><option value="continuous" data-i18n="pageModeContinuous">Continuous</option></select></span>
+          <div class="zoom-control">
+            <input type="range" id="zoom-range" min="50" max="200" step="5" value="100" aria-label="Zoom">
+            <button type="button" class="zoom-value" id="zoom-value" aria-label="Zoom" title="Zoom">100%</button>
+          </div>
+          <button class="icon-button" id="zoom-button" aria-label="Adjust view" aria-pressed="false" title="Adjust view">⤢</button>
+        </div>
+      </div>
+      <!-- Accessible view: the CV as plain, reflowing text for phones and screen readers (filled by renderReaderView). -->
+      <article class="reader-view" id="reader-view" tabindex="-1" hidden></article>
+      <!-- Big-target actions for the accessible view (labels set in applyPreviewMode). -->
+      <div class="reader-actions" id="reader-actions" role="toolbar" hidden>
+        <button type="button" class="reader-btn" id="reader-smaller">A−</button>
+        <button type="button" class="reader-btn" id="reader-larger">A+</button>
+        <button type="button" class="reader-btn" id="reader-edit"><span data-i18n="readerEdit">Edit</span></button>
+        <button type="button" class="reader-btn reader-btn-main" id="reader-pdf"><span data-i18n="download">Export PDF</span></button>
+      </div>
+      <div class="paper-stage" id="paper-stage">
+        <!-- The frame is the layout query container: the sheet responds to its own width, never
+             to the window's, so the preview, the zoomed view and the PDF share one layout. -->
+        <div class="sheet-frame" id="sheet-frame">
+        <!-- The Design choice swaps the design class on this tag. -->
+        <article class="resume-page design-modern" id="resume-preview">
+          <header class="resume-header">
+            <div class="resume-heading">
+              <h1 id="preview-name">Alex Morgan</h1>
+              <h2 class="resume-title" id="preview-title">Product designer</h2>
+            </div>
+            <img class="resume-photo" id="preview-photo" alt="" hidden>
+          </header>
+
+          <!-- Empty or excluded blocks do not appear on the sheet. -->
+          <div class="resume-body">
+            <section class="resume-block" data-preview-section="contact">
+              <h2 data-preview-label="contact">Contact</h2><div class="resume-contact" id="preview-contact"></div>
+            </section>
+            <section class="resume-block" data-preview-section="personal">
+              <h2 data-preview-label="summary">About me</h2><p class="resume-summary" id="preview-summary"></p>
+            </section>
+            <section class="resume-block" data-preview-section="experience">
+              <h2 data-preview-label="experience">Experience</h2><div id="preview-experience"></div>
+            </section>
+            <section class="resume-block" data-preview-section="education">
+              <h2 data-preview-label="education">Education</h2><div id="preview-education"></div>
+            </section>
+            <section class="resume-block" data-preview-section="skills">
+              <h2 data-preview-label="skills">Skills</h2><div class="resume-details" id="preview-skills"></div>
+            </section>
+            <section class="resume-block" data-preview-section="languages">
+              <h2 data-preview-label="languages">Languages</h2><div class="resume-details" id="preview-languages"></div>
+            </section>
+            <section class="resume-block" data-preview-section="tools">
+              <h2 data-preview-label="tools">Tools</h2><div class="resume-details resume-tools" id="preview-tools"></div>
+            </section>
+          </div>
+
+          <!-- Custom designs replace the standard sheet with their own layout. -->
+          <iframe class="custom-resume-frame" id="custom-resume-frame" title="Custom design preview" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" hidden></iframe>
+        </article>
+        </div>
+      </div>
+      <div class="preview-caption"><span data-i18n="previewCaption">Your CV, as it will appear</span><span class="caption-line"></span><span>✦</span></div>
+    </section>
+  </main>
+
+  <!-- Load order: templates, exporter, app. Keep their shared ?v= in sync. -->
+  <script src="js/index.ecd413d02a.js"></script><script>
+    // Keep a copy of the app on the device for faster repeat visits (see sw.js). Skipped on localhost so
+    // development always sees the latest files, and wherever service workers are unavailable (e.g. file://).
+    if ("serviceWorker" in navigator && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+      window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+    }
+  </script>
+</body>
+</html>
